@@ -1,5 +1,12 @@
 # Symaira Brain
 
+> **Notice — Symaira Brain is now part of Symaira.** The unified product is
+> [danieljustus/symaira](https://github.com/danieljustus/symaira): Brain's
+> sources are maintained there under `brain/`, and its commands are available
+> as `symaira agents` (the `symbrain` name stays a hidden alias for v0.17.0).
+> This repository will be archived after the release and the open-issue
+> transfer are verified. No code is being removed here.
+
 > **Current product state — source/consumer cutover completed 2026-09-13:** Brain is the primary agent-context/control product and owns the optional Browse, Operate and Scope modules. Their sources are in this repository, direct managed binaries are verified, `symaira-browse` is archived, and Cockpit is tune-only. The separate `symvault` service remains independently usable and its management-UI replacement is still a separate gate. No signed Brain-built module release or package-manager replacement has shipped. See [PB-2026-09-09](docs/adr/0002-product-boundaries.md). From the next release on, every Brain release ships `symbrowse` (and, on macOS, `symoperate` and `symscope`) in the same archive as `symbrain` and finds them next to its own executable before searching `PATH`, so these workers no longer need a separate install.
 
 [![CI](https://github.com/danieljustus/symaira-brain/actions/workflows/ci.yml/badge.svg)](https://github.com/danieljustus/symaira-brain/actions/workflows/ci.yml)
