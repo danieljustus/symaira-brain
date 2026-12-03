@@ -1,0 +1,4 @@
+self-hosted-runner:
+  labels:
+    # GitHub-hosted Xcode 27 image (newest stable Xcode), not yet known to actionlint 1.7.12
+    - xcode-27

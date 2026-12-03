@@ -25,7 +25,7 @@ concurrency:
 jobs:
   testflight:
     name: Archive and upload to TestFlight
-    runs-on: macos-26
+    runs-on: xcode-27
     environment: release
     timeout-minutes: 60
     steps:
@@ -37,15 +37,21 @@ jobs:
           ref: ${{ inputs.ref }}
           persist-credentials: false
 
+      - name: Select newest stable Xcode
+        run: |
+          XCODE=$(find /Applications -maxdepth 1 -name 'Xcode_[0-9]*.app' ! -iname '*beta*' | sort -V | tail -1)
+          echo "DEVELOPER_DIR=$XCODE/Contents/Developer" >> "$GITHUB_ENV"
+          DEVELOPER_DIR="$XCODE/Contents/Developer" xcodebuild -version
+
       - name: Verify Xcode 26 or newer
         run: |
           set -euo pipefail
           XCODE_VERSION="$(xcodebuild -version | sed -n '1p')"
           echo "$XCODE_VERSION"
-          case "$XCODE_VERSION" in
-            Xcode\ 26.*|Xcode\ 27.*) ;;
-            *) echo "::error::Expected Xcode 26 or newer, got: $XCODE_VERSION"; exit 1 ;;
-          esac
+          MAJOR="$(echo "$XCODE_VERSION" | sed -n 's/^Xcode \([0-9][0-9]*\).*/\1/p')"
+          if [ -z "$MAJOR" ] || [ "$MAJOR" -lt 26 ]; then
+            echo "::error::Expected Xcode 26 or newer, got: $XCODE_VERSION"; exit 1
+          fi
 
       - name: Install XcodeGen
         run: brew list xcodegen >/dev/null 2>&1 || brew install xcodegen

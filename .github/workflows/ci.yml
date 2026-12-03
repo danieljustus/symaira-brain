@@ -285,13 +285,19 @@ jobs:
   scope-native-swiftpm:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
     timeout-minutes: 15
-    runs-on: macos-26
+    runs-on: xcode-27
     permissions:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
+
+      - name: Select newest stable Xcode
+        run: |
+          XCODE=$(find /Applications -maxdepth 1 -name 'Xcode_[0-9]*.app' ! -iname '*beta*' | sort -V | tail -1)
+          echo "DEVELOPER_DIR=$XCODE/Contents/Developer" >> "$GITHUB_ENV"
+          DEVELOPER_DIR="$XCODE/Contents/Developer" xcodebuild -version
 
       - name: Detect Scope package changes
         id: scope
@@ -381,13 +387,19 @@ jobs:
   operate-native-swiftpm:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
     timeout-minutes: 15
-    runs-on: macos-26
+    runs-on: xcode-27
     permissions:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
+
+      - name: Select newest stable Xcode
+        run: |
+          XCODE=$(find /Applications -maxdepth 1 -name 'Xcode_[0-9]*.app' ! -iname '*beta*' | sort -V | tail -1)
+          echo "DEVELOPER_DIR=$XCODE/Contents/Developer" >> "$GITHUB_ENV"
+          DEVELOPER_DIR="$XCODE/Contents/Developer" xcodebuild -version
 
       - name: Detect Operate package changes
         id: operate
@@ -538,7 +550,7 @@ jobs:
   gui:
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.gui != 'false' }}
-    runs-on: macos-26
+    runs-on: xcode-27
     permissions:
       contents: read
     steps:
@@ -546,15 +558,21 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Select newest stable Xcode
+        run: |
+          XCODE=$(find /Applications -maxdepth 1 -name 'Xcode_[0-9]*.app' ! -iname '*beta*' | sort -V | tail -1)
+          echo "DEVELOPER_DIR=$XCODE/Contents/Developer" >> "$GITHUB_ENV"
+          DEVELOPER_DIR="$XCODE/Contents/Developer" xcodebuild -version
+
       - name: Verify Xcode 26 toolchain
         run: |
           set -euo pipefail
           XCODE_VERSION="$(xcodebuild -version | sed -n '1p')"
           echo "$XCODE_VERSION"
-          case "$XCODE_VERSION" in
-            Xcode\ 26.*|Xcode\ 27.*) ;;
-            *) echo "::error::Expected Xcode 26 or newer, got: $XCODE_VERSION"; exit 1 ;;
-          esac
+          MAJOR="$(echo "$XCODE_VERSION" | sed -n 's/^Xcode \([0-9][0-9]*\).*/\1/p')"
+          if [ -z "$MAJOR" ] || [ "$MAJOR" -lt 26 ]; then
+            echo "::error::Expected Xcode 26 or newer, got: $XCODE_VERSION"; exit 1
+          fi
 
       - name: Install Metal Toolchain
         run: xcodebuild -downloadComponent MetalToolchain
